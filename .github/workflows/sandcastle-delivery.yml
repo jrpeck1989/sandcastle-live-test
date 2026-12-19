@@ -1,0 +1,49 @@
+name: Sandcastle Delivery
+
+# Caller workflow for sandcastle-runner.
+# Triggered manually via workflow_dispatch (never on unreviewed branch pushes or pull_request_target).
+# Pin the reusable workflow below to a verified 40-hex release commit SHA.
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Optional ticket ID to run (leave blank to pick the next eligible ticket)
+        type: string
+        required: false
+        default: ""
+      mode:
+        description: Execution mode (use simulated before enabling live writes)
+        type: choice
+        required: true
+        default: simulated
+        options:
+          - simulated
+          - live
+      config:
+        description: Which model setup to use
+        type: choice
+        required: true
+        default: sandcastle-runner.config.json
+        options:
+          - sandcastle-runner.config.json
+          - sandcastle-runner.separated.config.json
+
+# Deny all default workflow permissions; grant only minimum required scopes explicitly.
+permissions: {}
+
+jobs:
+  deliver:
+    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@e441e4f6c0df25e48a2cfb07f655c25e4176c26c
+    permissions:
+      contents: read
+    with:
+      config-path: ${{ inputs.config }}
+      issue: ${{ inputs.issue }}
+      mode: ${{ inputs.mode }}
+    secrets:
+      SANDCASTLE_APP_CLIENT_ID: ${{ secrets.SANDCASTLE_APP_CLIENT_ID }} # GitHub App client ID (publish/claim)
+      SANDCASTLE_APP_PRIVATE_KEY: ${{ secrets.SANDCASTLE_APP_PRIVATE_KEY }} # GitHub App private key
+      SANDCASTLE_REVIEW_APP_CLIENT_ID: ${{ secrets.SANDCASTLE_REVIEW_APP_CLIENT_ID }} # Checks-only GitHub App client ID (independent review report)
+      SANDCASTLE_REVIEW_APP_PRIVATE_KEY: ${{ secrets.SANDCASTLE_REVIEW_APP_PRIVATE_KEY }} # Checks-only GitHub App private key
+      SANDCASTLE_CLAUDE_SUBSCRIPTION_TOKEN: ${{ secrets.SANDCASTLE_CLAUDE_SUBSCRIPTION_TOKEN }}
+      SANDCASTLE_ANTIGRAVITY_API_KEY: ${{ secrets.SANDCASTLE_ANTIGRAVITY_API_KEY }}
