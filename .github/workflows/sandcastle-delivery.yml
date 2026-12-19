@@ -33,7 +33,7 @@ permissions: {}
 
 jobs:
   deliver:
-    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@f9dde5ff870fef0a22186f5b8a87aeef68a73d58
+    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@3508204619b3d2e41c879e5e416124260545931f
     permissions:
       contents: read
     with:
