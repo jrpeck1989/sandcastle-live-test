@@ -9,3 +9,12 @@ test("returns a text of max characters or fewer unchanged", () => {
 test("cuts a longer text so the result, ending in …, is exactly max characters", () => {
   assert.equal(truncate("hello world", 6), "hello…");
 });
+
+test("throws a TypeError when text is not a string", () => {
+  for (const value of [12345, null, undefined, ["a", "b", "c"], { length: 1 }]) {
+    assert.throws(() => truncate(value, 2), {
+      name: "TypeError",
+      message: "truncate needs a string",
+    });
+  }
+});
