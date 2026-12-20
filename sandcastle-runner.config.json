@@ -11,7 +11,7 @@
   },
   "container": {
     "runtime": "docker",
-    "image": "ghcr.io/jrpeck1989/sandcastle-live-test-sandbox@sha256:541a113fe4bcf5ed45d4793f5d64e24ad4aec6bf32a30390e49b70cf134455ad"
+    "image": "ghcr.io/jrpeck1989/sandcastle-runner-node24@sha256:1fc8d66f6027fc5de090f69374e99d06c931ccbf871e4716cd31cc6488816aa4"
   },
   "roles": {
     "implement": {
