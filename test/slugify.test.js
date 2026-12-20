@@ -13,3 +13,12 @@ test("collapses each run of other characters into one hyphen with none at the en
 test("returns an empty string for an empty title", () => {
   assert.equal(slugify(""), "");
 });
+
+test("throws a TypeError for an argument that is not a string", () => {
+  for (const value of [null, undefined, 123, true, {}, [], new String("hi")]) {
+    assert.throws(() => slugify(value), {
+      name: "TypeError",
+      message: "slugify needs a string",
+    });
+  }
+});
