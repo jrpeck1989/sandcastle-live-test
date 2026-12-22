@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "requireDistinctReviewer": true,
+  "prCopyMode": "llm",
+  "tracker": {
+    "type": "github-issues",
+    "ticketFilter": "leaf"
+  },
+  "checks": {
+    "command": "npm test"
+  },
+  "container": {
+    "runtime": "docker",
+    "image": "ghcr.io/jrpeck1989/sandcastle-runner-node24@sha256:1fc8d66f6027fc5de090f69374e99d06c931ccbf871e4716cd31cc6488816aa4"
+  },
+  "roles": {
+    "implement": {
+      "preset": "claude-opus",
+      "credentialMode": "subscription"
+    },
+    "fix": {
+      "preset": "claude-opus",
+      "credentialMode": "subscription"
+    },
+    "review": {
+      "preset": "claude-fable",
+      "credentialMode": "subscription"
+    }
+  },
+  "stack": {
+    "mode": "github-native",
+    "autoDrain": true,
+    "maxTicketsPerDrain": 2
+  }
+}
