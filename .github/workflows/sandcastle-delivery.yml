@@ -27,13 +27,26 @@ on:
         options:
           - sandcastle-runner.config.json
           - sandcastle-runner.separated.config.json
+          - sandcastle-runner.linear.config.json
 
 # Deny all default workflow permissions; grant only minimum required scopes explicitly.
 permissions: {}
 
 jobs:
+  # This repository is public and the Linear workspace is private. Without a ticket ID, the runner
+  # could list other queued tickets on the public run page, so a Linear run must name one.
+  require-linear-ticket:
+    if: inputs.config == 'sandcastle-runner.linear.config.json' && inputs.issue == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: |
+          echo "::error::Enter a ticket ID (such as RMG-123) to run with the Linear config."
+          exit 1
+
   deliver:
-    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@8fde38f485e47f1684594142c869daeb3c645288
+    if: inputs.config != 'sandcastle-runner.linear.config.json' || inputs.issue != ''
+    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@3cd28f718a7baf37ce8a1f243ad83cbb4d7f4b33
     permissions:
       contents: read
     with:
@@ -45,5 +58,6 @@ jobs:
       SANDCASTLE_APP_PRIVATE_KEY: ${{ secrets.SANDCASTLE_APP_PRIVATE_KEY }} # GitHub App private key
       SANDCASTLE_REVIEW_APP_CLIENT_ID: ${{ secrets.SANDCASTLE_REVIEW_APP_CLIENT_ID }} # Checks-only GitHub App client ID (independent review report)
       SANDCASTLE_REVIEW_APP_PRIVATE_KEY: ${{ secrets.SANDCASTLE_REVIEW_APP_PRIVATE_KEY }} # Checks-only GitHub App private key
+      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }} # Used only when the config's tracker is Linear
       SANDCASTLE_CLAUDE_SUBSCRIPTION_TOKEN: ${{ secrets.SANDCASTLE_CLAUDE_SUBSCRIPTION_TOKEN }}
       SANDCASTLE_ANTIGRAVITY_API_KEY: ${{ secrets.SANDCASTLE_ANTIGRAVITY_API_KEY }}
