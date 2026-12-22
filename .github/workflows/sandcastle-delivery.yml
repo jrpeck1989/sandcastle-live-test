@@ -28,9 +28,20 @@ on:
           - sandcastle-runner.config.json
           - sandcastle-runner.separated.config.json
           - sandcastle-runner.linear.config.json
+          - sandcastle-runner.drain.config.json
+      drain-count:
+        description: Leave blank. The runner sets it when it drains a stack queue
+        type: string
+        required: false
+        default: ""
 
 # Deny all default workflow permissions; grant only minimum required scopes explicitly.
 permissions: {}
+
+# One delivery at a time, so a drain's follow-up run waits for the run that started it.
+concurrency:
+  group: sandcastle-delivery
+  cancel-in-progress: false
 
 jobs:
   # This repository is public and the Linear workspace is private. Without a ticket ID, the runner
@@ -46,13 +57,15 @@ jobs:
 
   deliver:
     if: inputs.config != 'sandcastle-runner.linear.config.json' || inputs.issue != ''
-    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@3cd28f718a7baf37ce8a1f243ad83cbb4d7f4b33
+    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@d3754c8cf1159acd8256b584657a0d38d48b3fab
     permissions:
       contents: read
     with:
       config-path: ${{ inputs.config }}
       issue: ${{ inputs.issue }}
       mode: ${{ inputs.mode }}
+      stack-drain: ${{ inputs.config == 'sandcastle-runner.drain.config.json' }}
+      review-app: sandcastle-live-review
     secrets:
       SANDCASTLE_APP_CLIENT_ID: ${{ secrets.SANDCASTLE_APP_CLIENT_ID }} # GitHub App client ID (publish/claim)
       SANDCASTLE_APP_PRIVATE_KEY: ${{ secrets.SANDCASTLE_APP_PRIVATE_KEY }} # GitHub App private key
