@@ -57,7 +57,7 @@ jobs:
 
   deliver:
     if: inputs.config != 'sandcastle-runner.linear.config.json' || inputs.issue != ''
-    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@f4847d2703adbe9703095eb4d6e58c3656b9335d
+    uses: jrpeck1989/sandcastle-runner/.github/workflows/delivery.yml@e2c614224afd755506604b490e2acff003345c12
     permissions:
       contents: read
     with:
