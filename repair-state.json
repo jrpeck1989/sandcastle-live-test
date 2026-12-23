@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "repositoryId": "jrpeck1989/sandcastle-live-test",
+  "ticketId": "33",
+  "ordinaryFixCycles": 0,
+  "changeRequests": [],
+  "parked": null,
+  "needsReview": false,
+  "sameWorkTips": [
+    "786320f80c0460b914878f353bdcec4a9b3f06a7",
+    "add5f7b2636c29c9c7520ac6fe0223a231460141",
+    "dfe1c1f81a11ae2ee8ab88f461affbbada40d933"
+  ]
+}
