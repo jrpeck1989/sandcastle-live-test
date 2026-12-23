@@ -1,0 +1,36 @@
+name: Drain After Merge
+
+# Starts a drain when a runner pull request merges into main, so the pull requests above it move on
+# by themselves. GitHub does not always rebase them, and the drain does it when GitHub has not.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+# Several pull requests of one stack can merge at once. Only the last one starts a drain.
+# This covers only runner pull requests, so closing another one never cancels a waiting drain.
+concurrency:
+  group: drain-after-merge-${{ startsWith(github.head_ref, 'factory/issue-') && github.event.pull_request.merged && 'stack' || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    name: Start a drain
+    if: >-
+      github.event.pull_request.merged &&
+      startsWith(github.head_ref, 'factory/issue-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # Start the delivery workflow. This job has no other access and checks out no code.
+    steps:
+      - name: Give GitHub time to finish its own rebase
+        run: sleep 60
+      - name: Start Sandcastle Delivery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run sandcastle-delivery.yml --ref main -f mode=live -f config=sandcastle-runner.drain.config.json
